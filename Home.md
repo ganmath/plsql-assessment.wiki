@@ -79,7 +79,7 @@ EXCEPTION
         INSERT INTO error_logs (error_message, timestamp) VALUES (SQLERRM, SYSTIMESTAMP);
         RAISE;
 END;
-```
+```plsql
 
 ## Objective
 
