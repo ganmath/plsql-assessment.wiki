@@ -45,7 +45,6 @@ For this case study, we will refer to three main tables: `source_trades`, `analy
 ## Efficient Data Transfer Using PL/SQL
 
 The following PL/SQL anonymous block demonstrates how to efficiently transfer data from `source_trades` to `analyzed_trades` using bulk collect and forall, including robust error handling:
-
 ```plsql
 DECLARE
     TYPE t_table_data IS TABLE OF source_trades%ROWTYPE;
@@ -79,7 +78,7 @@ EXCEPTION
         INSERT INTO error_logs (error_message, timestamp) VALUES (SQLERRM, SYSTIMESTAMP);
         RAISE;
 END;
-```plsql
+```
 
 ## Objective
 
