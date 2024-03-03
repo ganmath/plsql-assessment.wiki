@@ -10,6 +10,7 @@ In the complex and fast-moving world of financial markets, efficient data handli
   - [`analyzed_trades`](#analyzed_trades)
   - [`error_logs`](#error_logs)
 - [Efficient Data Transfer Using PL/SQL](#efficient-data-transfer-using-plsql)
+- [Query Development with Analytic Function](#query-development-with-analytic-function)
 - [Example of a Trigger in Financial Analytics](#example-of-a-trigger-in-financial-analytics)
 - [Conclusion](#conclusion)
 
@@ -44,7 +45,30 @@ For this case study, we will refer to three main tables: `source_trades`, `analy
 
 ## Efficient Data Transfer Using PL/SQL
 
-The following PL/SQL anonymous block demonstrates how to efficiently transfer data from `source_trades` to `analyzed_trades` using bulk collect and forall, including robust error handling:
+### Objective
+
+The goal is to create a PL/SQL block that:
+- Transfers aggregated intraday trading data from a `trades_table` to an `analytics_table`.
+- Utilizes Cursors, BULK COLLECT, and FORALL for efficient data processing.
+- Implements comprehensive exception handling to log and display errors during data insertion.
+
+### Implementation Steps
+
+#### 1. Data Aggregation and Retrieval
+- **Use of Cursor and BULK COLLECT**: Employ a cursor to select and aggregate necessary data from `trades_table`, focusing on fields like `security_id`. Utilize BULK COLLECT to efficiently fetch this aggregated data into a PL/SQL collection.
+
+#### 2. Efficient Data Insertion
+- **FORALL for Insertion**: Apply FORALL to insert the aggregated data from the collection into `analytics_table`, ensuring optimal performance during the data transfer process.
+
+#### 3. Exception Handling Mechanism
+- **Logging and Displaying Errors**: Implement a robust exception handling strategy within the FORALL loop to catch any insertion errors.
+  - Log these errors to an `error_log` table, including details like error messages and relevant identifiers.
+  - Display the same error messages on the console for real-time monitoring and response.
+
+## Error Handling and Console Display
+Incorporate a detailed exception handling block that performs the following:
+- Inserts error details into `error_log` upon encountering insertion failures.
+- Utilizes DBMS_OUTPUT.PUT_LINE to display error messages on the console, enhancing visibility into potential issues during execution.
 
 ```plsql
 DECLARE
@@ -80,6 +104,21 @@ EXCEPTION
         RAISE;
 END;
 ```
+
+## Query Development with Analytic Function
+
+Construct a query that leverages analytic functions to analyze trading data directly from `analyzed_trades `, aiming to provide insights such as the running total of trade volumes and moving averages of trade prices.
+
+### Example Query
+
+```sql
+SELECT security_id,
+       date,
+       SUM(total_volume) OVER (PARTITION BY security_id ORDER BY date) AS running_total_volume,
+       AVG(average_price) OVER (PARTITION BY security_id ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_price
+FROM analyzed_trades 
+ORDER BY security_id, date;
+
 
 ## Example of a Trigger in Financial Analytics
 
