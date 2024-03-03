@@ -1,6 +1,6 @@
-# Efficient Data Transfer and Error Handling for Intraday Trading Analysis
+# Advanced Data Handling in Financial Analytics with PL/SQL
 
-In the context of a brokerage firm managing high volumes of intraday trades, efficient and accurate data transfer from operational databases to analytical platforms is paramount. This guide outlines the development of an anonymous PL/SQL block designed for this purpose, leveraging advanced PL/SQL features for performance and reliability.
+In the complex and fast-moving world of financial markets, efficient data handling and analysis are key to a brokerage firm's success. This post explores a sophisticated approach using PL/SQL for processing high volumes of intraday trading data, including an efficient data transfer technique and an example of how triggers can be utilized in this context.
 
 ## Table of Contents
 
@@ -10,6 +10,7 @@ In the context of a brokerage firm managing high volumes of intraday trades, eff
   - [`analyzed_trades`](#analyzed_trades)
   - [`error_logs`](#error_logs)
 - [Efficient Data Transfer Using PL/SQL](#efficient-data-transfer-using-plsql)
+- [Query Development with Analytic Function](#query-development-with-analytic-function)
 - [Example of a Trigger in Financial Analytics](#example-of-a-trigger-in-financial-analytics)
 - [Conclusion](#conclusion)
 
@@ -44,7 +45,31 @@ For this case study, we will refer to three main tables: `source_trades`, `analy
 
 ## Efficient Data Transfer Using PL/SQL
 
-The following PL/SQL anonymous block demonstrates how to efficiently transfer data from `source_trades` to `analyzed_trades` using bulk collect and forall, including robust error handling:
+### Objective
+
+The goal is to create a PL/SQL block that:
+- Transfers aggregated intraday trading data from a `trades_table` to an `analytics_table`.
+- Utilizes Cursors, BULK COLLECT, and FORALL for efficient data processing.
+- Implements comprehensive exception handling to log and display errors during data insertion.
+
+### Implementation Steps
+
+#### 1. Data Aggregation and Retrieval
+- **Use of Cursor and BULK COLLECT**: Employ a cursor to select and aggregate necessary data from `trades_table`, focusing on fields like `security_id`. Utilize BULK COLLECT to efficiently fetch this aggregated data into a PL/SQL collection.
+
+#### 2. Efficient Data Insertion
+- **FORALL for Insertion**: Apply FORALL to insert the aggregated data from the collection into `analytics_table`, ensuring optimal performance during the data transfer process.
+
+#### 3. Exception Handling Mechanism
+- **Logging and Displaying Errors**: Implement a robust exception handling strategy within the FORALL loop to catch any insertion errors.
+  - Log these errors to an `error_log` table, including details like error messages and relevant identifiers.
+  - Display the same error messages on the console for real-time monitoring and response.
+
+## Error Handling and Console Display
+Incorporate a detailed exception handling block that performs the following:
+- Inserts error details into `error_log` upon encountering insertion failures.
+- Utilizes DBMS_OUTPUT.PUT_LINE to display error messages on the console, enhancing visibility into potential issues during execution.
+
 ```plsql
 DECLARE
     TYPE t_table_data IS TABLE OF source_trades%ROWTYPE;
@@ -80,34 +105,9 @@ EXCEPTION
 END;
 ```
 
-## Objective
-
-The goal is to create a PL/SQL block that:
-- Transfers aggregated intraday trading data from a `trades_table` to an `analytics_table`.
-- Utilizes Cursors, BULK COLLECT, and FORALL for efficient data processing.
-- Implements comprehensive exception handling to log and display errors during data insertion.
-
-## Implementation Steps
-
-### 1. Data Aggregation and Retrieval
-- **Use of Cursor and BULK COLLECT**: Employ a cursor to select and aggregate necessary data from `trades_table`, focusing on fields like `security_id`. Utilize BULK COLLECT to efficiently fetch this aggregated data into a PL/SQL collection.
-
-### 2. Efficient Data Insertion
-- **FORALL for Insertion**: Apply FORALL to insert the aggregated data from the collection into `analytics_table`, ensuring optimal performance during the data transfer process.
-
-### 3. Exception Handling Mechanism
-- **Logging and Displaying Errors**: Implement a robust exception handling strategy within the FORALL loop to catch any insertion errors.
-  - Log these errors to an `error_log` table, including details like error messages and relevant identifiers.
-  - Display the same error messages on the console for real-time monitoring and response.
-
-## Error Handling and Console Display
-Incorporate a detailed exception handling block that performs the following:
-- Inserts error details into `error_log` upon encountering insertion failures.
-- Utilizes DBMS_OUTPUT.PUT_LINE to display error messages on the console, enhancing visibility into potential issues during execution.
-
 ## Query Development with Analytic Function
 
-Construct a query that leverages analytic functions to analyze trading data directly from `analytics_table`, aiming to provide insights such as the running total of trade volumes and moving averages of trade prices.
+Construct a query that leverages analytic functions to analyze trading data directly from `analyzed_trades `, aiming to provide insights such as the running total of trade volumes and moving averages of trade prices.
 
 ### Example Query
 
@@ -116,5 +116,34 @@ SELECT security_id,
        date,
        SUM(total_volume) OVER (PARTITION BY security_id ORDER BY date) AS running_total_volume,
        AVG(average_price) OVER (PARTITION BY security_id ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_price
-FROM analytics_table
+FROM analyzed_trades 
 ORDER BY security_id, date;
+```
+
+## Example of a Trigger in Financial Analytics
+
+Triggers can automate the process of data analysis or error logging. Below is an example of a trigger that logs an entry in error_logs whenever an insert into analyzed_trades fails due to a constraint violation:
+
+```plsql
+CREATE OR REPLACE TRIGGER trg_analyzed_trades_error
+BEFORE INSERT ON analyzed_trades
+FOR EACH ROW
+DECLARE
+    pragma autonomous_transaction;
+BEGIN
+    -- Attempt to insert into analyzed_trades might go here
+EXCEPTION
+    WHEN OTHERS THEN
+        INSERT INTO error_logs (error_message, timestamp) VALUES ('Failed to insert into analyzed_trades: ' || SQLERRM, SYSTIMESTAMP);
+        COMMIT;
+        RAISE;
+END trg_analyzed_trades_error;
+```
+
+This trigger is a conceptual example demonstrating how triggers could be used for error logging in a financial analytics context.
+
+## Conclusion
+
+By leveraging PL/SQL's advanced features for efficient data processing and incorporating triggers for automated error handling, brokerage firms can significantly enhance their capability to manage and analyze intraday trading data. These techniques not only improve operational efficiency but also ensure data integrity and reliability in financial analytics.
+
+This blog post provides a structured approach to handling financial analytics data using PL/SQL, with practical examples of table structures, a PL/SQL anonymous block for efficient data transfer, and a trigger example for error handling. Adjust the examples according to your specific database schema, constraints, and business logic.
