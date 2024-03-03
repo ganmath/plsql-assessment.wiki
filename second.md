@@ -118,7 +118,7 @@ SELECT security_id,
        AVG(average_price) OVER (PARTITION BY security_id ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_price
 FROM analyzed_trades 
 ORDER BY security_id, date;
-
+```
 
 ## Example of a Trigger in Financial Analytics
 
