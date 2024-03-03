@@ -89,6 +89,7 @@ EXCEPTION
         INSERT INTO error_logs (error_message, timestamp) VALUES (SQLERRM, SYSTIMESTAMP);
         RAISE;
 END;
+```
 
 ## Enhancing Query Development with Analytic Functions
 
