@@ -91,6 +91,25 @@ EXCEPTION
 END;
 ```
 
+<details>
+<summary>Explanation</summary>
+This PL/SQL code snippet performs the following operations:
+
+Declares a user-defined collection type t_table_data which is a table of rows from the source_trades table.
+Declares a collection variable v_data of type t_table_data.
+Defines a constant c_limit with a value of 1000.
+Opens a cursor c_source_data to select all columns from the source_trades table.
+Enters a loop to fetch data in bulk from the cursor into the collection variable v_data with a limit of c_limit rows.
+Exits the loop if no data is fetched.
+Attempts to insert the fetched data into the analyzed_trades table using bulk operations.
+If an exception occurs during the bulk insertion, it iterates through each row and attempts to insert it individually. If an error occurs during individual insertion, it logs the error message and timestamp into the error_logs table.
+Exits the loop if the count of fetched data is less than the limit.
+Closes the cursor c_source_data.
+Handles any exceptions that occur during the process by logging the error message and timestamp into the error_logs table and then re-raises the exception.
+In summary, this code fetches data in bulk from a source table, attempts to insert it into an analyzed table in bulk, and handles exceptions by attempting individual row insertions and logging any errors that occur.
+</details>
+
+
 ## Enhancing Query Development with Analytic Functions
 
 Analytic functions allow for sophisticated analysis of trading data. We illustrate a query that provides insights into running total trade volumes and moving averages of trade prices.
