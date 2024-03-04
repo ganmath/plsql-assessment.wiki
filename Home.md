@@ -132,19 +132,26 @@ ORDER BY security_id, date;
 Triggers can automate data analysis or error logging. Here's an example trigger that logs an error when an insert into analyzed_trades fails:
 
 ```plsql
+
 CREATE OR REPLACE TRIGGER trg_analyzed_trades_error
 BEFORE INSERT ON analyzed_trades
 FOR EACH ROW
 DECLARE
     pragma autonomous_transaction;
 BEGIN
-    -- Attempt to insert into analyzed_trades
+    -- There is no operation here since this trigger is intended to catch errors
+    -- from insert operations happening elsewhere. The actual insert logic into
+    -- analyzed_trades is assumed to be part of the application or another process.
 EXCEPTION
     WHEN OTHERS THEN
-        INSERT INTO error_logs (error_message, timestamp) VALUES ('Failed to insert into analyzed_trades: ' || SQLERRM, SYSTIMESTAMP);
+        INSERT INTO error_logs (error_message, timestamp) 
+        VALUES ('Failed to insert into analyzed_trades: ' || SQLERRM, SYSTIMESTAMP);
         COMMIT;
         RAISE;
 END trg_analyzed_trades_error;
+/
+
+
 ```
 
 ## Conclusion
